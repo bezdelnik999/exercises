@@ -1,4 +1,9 @@
-quantity = int(input("Enter the amount of employees: "))
+while True:
+    quantity = int(input("Enter the amount of employees: "))
+    if quantity <= 0:
+        print("Quantity of employees must be greater than 0. Try again.")
+        continue
+    break
 
 name = None  # непустая строка
 hourly_rate = 0 # больше 0
@@ -18,7 +23,7 @@ tax = 0
 net = 0
 gross = 0
 
-total_salary = 0
+total_gross = 0
 full_net_salary = 0
 full_tax = 0
 full_insurance = 0
@@ -43,7 +48,7 @@ quantity_without_bonus = 0
 # страховка вся зарплата(до налогов) - 7%
 #
 
-for i in range(quantity):                   # еще сделать отчеты и проверить на баги
+for i in range(quantity):
     while True:
         name = input("Enter the name of the employee: ")
         if name == '':
@@ -52,8 +57,8 @@ for i in range(quantity):                   # еще сделать отчеты
         break
     while True:
         hourly_rate = float(input("Enter the hourly rate of the employee: "))
-        if hourly_rate < 0:
-            print("Hourly rate must be at least 0 hours. Try again.")
+        if hourly_rate <= 0:
+            print("Hourly rate must be greater than 0. Try again.")
             continue
         break
     while True:
@@ -78,8 +83,6 @@ for i in range(quantity):                   # еще сделать отчеты
         overtime_money = (20 * 1.5 * hourly_rate) + (tmp_hours * 2 * hourly_rate)
         regular_pay = (160 * hourly_rate)
         salary = regular_pay + overtime_money
-    
-    total_salary += salary
     
     while True:
         experience = int(input("Enter years of experience: "))
@@ -122,8 +125,13 @@ for i in range(quantity):                   # еще сделать отчеты
         efficiency_money = 0
     
     gross = salary + experience_money + efficiency_money
+    
+    total_gross += gross
+    
     insurance = gross * 0.07
     
+    if gross <= 3000:
+        tax = 0
     if 3000 < gross <= 8000:
         tax = (gross - 3000) * 0.12
     if gross > 8000:
@@ -131,14 +139,57 @@ for i in range(quantity):                   # еще сделать отчеты
     
     net = gross - tax - insurance
     
+    full_tax += tax
+    full_insurance += insurance
+    full_net_salary += net
+    
+    if i == 0:
+        min_salary = net
+        max_salary = net
+        min_salary_employee = name
+        max_salary_employee = name
+        
+    
+    if net < min_salary:
+        min_salary = net
+        min_salary_employee = name
+    if net > max_salary:
+        max_salary = net
+        max_salary_employee = name
+            
+    if work_hours > 160:
+        quantity_with_overtime += 1
+        
+    if efficiency >= 3 and being_late >= 3:
+        quantity_without_bonus += 1
+
     print()
-    print(f"===EMPLOYEE PAYSLIP===\n"
+    print(f"=== EMPLOYEE PAYSLIP ===\n"
           f"Employee: {name}\n"
-          f"Regular pay: {regular_pay:.2f}\n"
-          f"Overtime pay: {overtime_money:.2f}\n"
-          f"Experience bonus: {experience_money:.2f}\n"
-          f"Perfomance bonus: {efficiency_money:.2f}\n"
-          f"Gross salary: {gross:.2f}\n"
-          f"Income tax: {tax:.2f}\n"
-          f"Insurance: {insurance:.2f}\n"
-          f"Net salary: {net:.2f}\n")
+          f"Regular pay: {regular_pay:.2f} PLN\n"
+          f"Overtime pay: {overtime_money:.2f} PLN\n"
+          f"Experience bonus: {experience_money:.2f} PLN\n"
+          f"Performance bonus: {efficiency_money:.2f} PLN\n"
+          f"Gross salary: {gross:.2f} PLN\n"
+          f"Income tax: {tax:.2f} PLN\n"
+          f"Insurance: {insurance:.2f} PLN\n"
+          f"Net salary: {net:.2f} PLN\n")
+
+avg_net = full_net_salary / quantity
+
+print(f"=== COMPANY REPORT ===\n"
+      f"Quantity of employees: {quantity}\n"
+      f"Total gross: {total_gross:.2f} PLN\n"
+      f"Total net: {full_net_salary:.2f} PLN\n"
+      f"Total tax: {full_tax:.2f} PLN\n"
+      f"Total insurance: {full_insurance:.2f} PLN\n"
+      f"====================\n"
+      f"Average net: {avg_net:.2f} PLN\n"
+      f"Maximal net: {max_salary:.2f} PLN\n"
+      f"Minimal net: {min_salary:.2f} PLN\n"
+      f"====================\n"
+      f"Name of employee with the biggest net: {max_salary_employee}\n"
+      f"Name of employee with the least net: {min_salary_employee}\n"
+      f"====================\n"
+      f"Quantity of employees with overtime: {quantity_with_overtime}\n"
+      f"Quantity of employees without bonus: {quantity_without_bonus}\n")
